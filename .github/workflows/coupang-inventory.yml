@@ -1,9 +1,11 @@
 name: MORIVA 쿠팡 재고 자동 수집
 
 on:
-  schedule:
-    # UTC 15:00 = 한국시간(KST) 00:00 매일 실행
-    - cron: "0 15 * * *"
+  # 매일 자동 수집은 Oracle Cloud 서버(고정 IP)가 담당한다.
+  # GitHub Actions 쪽은 첫 실행(2026-07-23)부터 쿠팡 API 401(Invalid signature)로 매일 실패해 왔으므로
+  # 예약 실행(schedule)은 끈다. 필요하면 아래 cron을 다시 살리면 된다.
+  # schedule:
+  #   - cron: "0 15 * * *"
   workflow_dispatch: {}  # 수동 실행 버튼 (Actions 탭에서 즉시 테스트 가능)
 
 permissions:
