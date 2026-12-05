@@ -90,6 +90,25 @@ async function fetchSellerProductDetail(sellerProductId) {
   return callCoupangApi("GET", urlPath);
 }
 
+// 로켓그로스(로켓창고) 실제 재고 + 최근 30일 판매량
+// 문서: https://developers.coupang.com/ko/api/rocket-growth/rg-inventory-api (분당 50회 제한)
+async function fetchRocketGrowthInventory(vendorId) {
+  const urlPath = `/v2/providers/rg_open_api/apis/api/v1/vendors/${vendorId}/rg/inventory/summaries`;
+  const map = new Map();
+  let nextToken = null;
+  do {
+    const page = await callCoupangApi("GET", urlPath, nextToken ? { nextToken } : {});
+    for (const row of page.data ?? []) {
+      map.set(String(row.vendorItemId), {
+        orderableQuantity: row.inventoryDetails?.totalOrderableQuantity ?? null,
+        sales30d: row.salesCountMap?.SALES_COUNT_LAST_THIRTY_DAYS ?? null,
+      });
+    }
+    nextToken = page.nextToken || null;
+  } while (nextToken);
+  return map;
+}
+
 // ---------- 3. 날짜 유틸 (KST 기준) ----------
 
 function todayKST() {
@@ -120,38 +139,61 @@ async function main() {
 
     for (const product of items) {
       const detail = await fetchSellerProductDetail(product.sellerProductId);
-      // ⚠️ 실제 응답을 한 번 콘솔로 찍어보고 필드명이 다르면 아래 매핑을 조정하세요.
+      // 로켓그로스 상품은 rocketGrowthItemData, 판매자배송 상품은 marketplaceItemData 안에 옵션ID·가격이 있다.
       for (const option of detail.data?.items ?? []) {
+        const rg = option.rocketGrowthItemData ?? null;
+        const mp = option.marketplaceItemData ?? null;
         allOptions.push({
           sellerProductId: product.sellerProductId,
-          vendorItemId: option.vendorItemId,
+          vendorItemId: rg?.vendorItemId ?? mp?.vendorItemId ?? option.vendorItemId ?? null,
+          marketplaceVendorItemId: rg && mp ? mp.vendorItemId ?? null : null,
           itemName: option.itemName ?? product.sellerProductName ?? "",
-          stockQuantity: option.maximumBuyCount ?? option.stockQuantity ?? null,
-          salePrice: option.salePrice ?? null,
+          channel: rg && mp ? "로켓그로스+판매자배송" : rg ? "로켓그로스" : "판매자배송",
+          salePrice: rg?.priceData?.salePrice ?? mp?.priceData?.salePrice ?? option.salePrice ?? null,
+          // 판매자배송 재고(입력해 둔 판매가능수량). 로켓그로스 재고는 아래에서 채운다.
+          marketplaceStock: mp ? Number(mp.maximumBuyCount ?? option.maximumBuyCount) || 0 : null,
         });
       }
     }
     nextToken = page.nextToken || null;
   } while (nextToken);
 
-  // 4-2. 오늘자 스냅샷 저장
+  // 4-2. 로켓창고 실제 재고 붙이기
+  let rgInventory = new Map();
+  try {
+    rgInventory = await fetchRocketGrowthInventory(vendorId);
+    console.log(`로켓창고 재고 ${rgInventory.size}건 조회됨.`);
+  } catch (err) {
+    // 재고 API 권한이 없거나 일시 오류여도 상품·가격 수집은 계속한다. 재고는 빈 값으로 남는다.
+    console.error(`⚠️ 로켓창고 재고 조회 실패 — 재고는 빈 값으로 기록됩니다.\n${err.message}`);
+  }
+  for (const row of allOptions) {
+    const inv = rgInventory.get(String(row.vendorItemId));
+    row.rocketGrowthStock = inv?.orderableQuantity ?? null;
+    row.sales30d = inv?.sales30d ?? null;
+    // 대시보드가 쓰는 대표 재고: 로켓그로스 재고 우선, 없으면 판매자배송 재고
+    row.stockQuantity = row.rocketGrowthStock ?? row.marketplaceStock ?? null;
+  }
+
+  // 4-3. 오늘자 스냅샷 저장
   const todaySnapshotPath = path.join(DATA_DIR, `snapshot-${today}.json`);
   await fs.writeFile(todaySnapshotPath, JSON.stringify(allOptions, null, 2), "utf-8");
 
-  // 4-3. 어제자 스냅샷과 비교
+  // 4-4. 어제자 스냅샷과 비교  (옛 스냅샷엔 vendorItemId가 없어 첫날은 비교 불가로 나온다)
   const yesterdaySnapshotPath = path.join(DATA_DIR, `snapshot-${yesterday}.json`);
   let prevMap = new Map();
   try {
     const prevRaw = await fs.readFile(yesterdaySnapshotPath, "utf-8");
     for (const row of JSON.parse(prevRaw)) {
-      prevMap.set(row.vendorItemId, row.stockQuantity);
+      if (row.vendorItemId != null) prevMap.set(String(row.vendorItemId), row.stockQuantity);
     }
   } catch {
     console.log(`전일(${yesterday}) 스냅샷이 없어 이번 회차는 판매량 추정 없이 기록만 합니다.`);
   }
 
   const report = allOptions.map((row) => {
-    const prevStock = prevMap.has(row.vendorItemId) ? prevMap.get(row.vendorItemId) : null;
+    const key = String(row.vendorItemId);
+    const prevStock = prevMap.has(key) ? prevMap.get(key) : null;
     const estimatedSold =
       typeof prevStock === "number" && typeof row.stockQuantity === "number"
         ? Math.max(prevStock - row.stockQuantity, 0)
@@ -159,7 +201,7 @@ async function main() {
     return { ...row, prevStock, estimatedSold, date: today };
   });
 
-  // 4-4. 날짜별 리포트 + 대시보드가 바로 읽을 최신 리포트 저장
+  // 4-5. 날짜별 리포트 + 대시보드가 바로 읽을 최신 리포트 저장
   const reportPath = path.join(DATA_DIR, `report-${today}.json`);
   const latestReportPath = path.join(DATA_DIR, `report-latest.json`);
   await fs.writeFile(reportPath, JSON.stringify(report, null, 2), "utf-8");
