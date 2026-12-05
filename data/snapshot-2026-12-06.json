@@ -1,0 +1,50 @@
+[
+  {
+    "sellerProductId": 16336665347,
+    "vendorItemId": 95968582472,
+    "marketplaceVendorItemId": null,
+    "itemName": "3박스 화이트",
+    "channel": "로켓그로스",
+    "salePrice": 17000,
+    "marketplaceStock": null,
+    "rocketGrowthStock": null,
+    "sales30d": null,
+    "stockQuantity": null
+  },
+  {
+    "sellerProductId": 16336665347,
+    "vendorItemId": 95915869346,
+    "marketplaceVendorItemId": 95915869343,
+    "itemName": "1박스 화이트",
+    "channel": "로켓그로스+판매자배송",
+    "salePrice": 12400,
+    "marketplaceStock": 0,
+    "rocketGrowthStock": 301,
+    "sales30d": 28,
+    "stockQuantity": 301
+  },
+  {
+    "sellerProductId": 16336665347,
+    "vendorItemId": 96029450113,
+    "marketplaceVendorItemId": 96029450114,
+    "itemName": "4박스 화이트",
+    "channel": "로켓그로스+판매자배송",
+    "salePrice": 22000,
+    "marketplaceStock": 0,
+    "rocketGrowthStock": 167,
+    "sales30d": 52,
+    "stockQuantity": 167
+  },
+  {
+    "sellerProductId": 16336665347,
+    "vendorItemId": 95915869345,
+    "marketplaceVendorItemId": 95915869344,
+    "itemName": "2박스 화이트",
+    "channel": "로켓그로스+판매자배송",
+    "salePrice": 14500,
+    "marketplaceStock": 0,
+    "rocketGrowthStock": 191,
+    "sales30d": 20,
+    "stockQuantity": 191
+  }
+]
