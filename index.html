@@ -189,7 +189,7 @@
   </div>
 </main>
 
-<footer>매일 자정(KST) GitHub Actions로 자동 수집됩니다.</footer>
+<footer>매일 자정(KST) 자동 수집됩니다.</footer>
 
 <script>
   // 이 저장소 안의 data/report-latest.json을 그대로 fetch
@@ -203,6 +203,7 @@
     const totalItems = report.length;
     const totalStock = report.reduce((sum, r) => sum + (typeof r.stockQuantity === "number" ? r.stockQuantity : 0), 0);
     const totalSold = report.reduce((sum, r) => sum + (typeof r.estimatedSold === "number" ? r.estimatedSold : 0), 0);
+    const sales30d = report.reduce((sum, r) => sum + (typeof r.sales30d === "number" ? r.sales30d : 0), 0);
     const lowStock = report.filter((r) => typeof r.stockQuantity === "number" && r.stockQuantity <= 5).length;
 
     const cards = [
@@ -210,6 +211,7 @@
       { label: "전체 재고 합계", value: formatNumber(totalStock) },
       { label: "어제 대비 추정 판매", value: formatNumber(totalSold) + "개" },
       { label: "재고 5개 이하", value: formatNumber(lowStock) },
+      { label: "최근 30일 판매", value: formatNumber(sales30d) + "개" },
     ];
 
     document.getElementById("summary-row").innerHTML = cards
@@ -243,11 +245,12 @@
           <tr>
             <td>
               <div class="item-name">${r.itemName ?? "(상품명 없음)"}</div>
-              <div class="vendor-id">vendorItemId: ${r.vendorItemId ?? "—"}</div>
+              <div class="vendor-id">${r.channel ? r.channel + " · " : ""}vendorItemId: ${r.vendorItemId ?? "—"}</div>
             </td>
             <td class="num">${formatNumber(r.prevStock)}</td>
             <td class="num">${formatNumber(r.stockQuantity)}</td>
             <td class="num">${soldBadge}</td>
+            <td class="num">${formatNumber(r.sales30d)}</td>
             <td class="num">${typeof r.salePrice === "number" ? formatNumber(r.salePrice) + "원" : "—"}</td>
           </tr>`;
       })
@@ -261,6 +264,7 @@
             <th class="num">어제 재고</th>
             <th class="num">오늘 재고</th>
             <th class="num">추정 판매</th>
+            <th class="num">최근 30일 판매</th>
             <th class="num">판매가</th>
           </tr>
         </thead>

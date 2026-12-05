@@ -52,3 +52,15 @@ https://gerrardlim42.github.io/moriva-inventory-tracker/
 ## 참고
 - 대시보드(index.html)는 완전히 정적 파일이라 별도 서버/빌드 과정이 필요 없습니다.
 - 데이터가 하루 1번만 갱신되므로, 실시간성이 필요해지면 그때 구조를 바꾸면 됩니다.
+
+## 수집 항목 (data/report-*.json)
+| 필드 | 뜻 |
+|---|---|
+| `vendorItemId` | 옵션ID (로켓그로스 옵션 우선) |
+| `channel` | 로켓그로스 / 판매자배송 / 둘 다 |
+| `salePrice` | 판매가 |
+| `rocketGrowthStock` | 로켓창고 주문 가능 재고 (`rg/inventory/summaries` API) |
+| `marketplaceStock` | 판매자배송 판매가능수량 |
+| `stockQuantity` | 대표 재고 (로켓그로스 재고 우선) |
+| `sales30d` | 쿠팡이 집계한 최근 30일 판매량 |
+| `estimatedSold` | 어제 대비 재고 감소분 (입고가 있으면 0으로 보임) |
