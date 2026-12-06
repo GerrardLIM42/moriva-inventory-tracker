@@ -12,7 +12,7 @@
     "stockQuantity": null,
     "prevStock": null,
     "estimatedSold": null,
-    "date": "2026-12-06"
+    "date": "2026-12-07"
   },
   {
     "sellerProductId": 16336665347,
@@ -25,9 +25,9 @@
     "rocketGrowthStock": 301,
     "sales30d": 28,
     "stockQuantity": 301,
-    "prevStock": null,
-    "estimatedSold": null,
-    "date": "2026-12-06"
+    "prevStock": 301,
+    "estimatedSold": 0,
+    "date": "2026-12-07"
   },
   {
     "sellerProductId": 16336665347,
@@ -38,11 +38,11 @@
     "salePrice": 22000,
     "marketplaceStock": 0,
     "rocketGrowthStock": 167,
-    "sales30d": 52,
+    "sales30d": 44,
     "stockQuantity": 167,
-    "prevStock": null,
-    "estimatedSold": null,
-    "date": "2026-12-06"
+    "prevStock": 167,
+    "estimatedSold": 0,
+    "date": "2026-12-07"
   },
   {
     "sellerProductId": 16336665347,
@@ -53,10 +53,10 @@
     "salePrice": 14500,
     "marketplaceStock": 0,
     "rocketGrowthStock": 191,
-    "sales30d": 20,
+    "sales30d": 18,
     "stockQuantity": 191,
-    "prevStock": null,
-    "estimatedSold": null,
-    "date": "2026-12-06"
+    "prevStock": 191,
+    "estimatedSold": 0,
+    "date": "2026-12-07"
   }
 ]
