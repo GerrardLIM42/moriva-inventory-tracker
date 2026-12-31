@@ -12,7 +12,7 @@
     "stockQuantity": null,
     "prevStock": null,
     "estimatedSold": null,
-    "date": "2026-12-31"
+    "date": "2027-01-01"
   },
   {
     "sellerProductId": 16336665347,
@@ -25,9 +25,9 @@
     "rocketGrowthStock": 276,
     "sales30d": 25,
     "stockQuantity": 276,
-    "prevStock": 279,
-    "estimatedSold": 3,
-    "date": "2026-12-31"
+    "prevStock": 276,
+    "estimatedSold": 0,
+    "date": "2027-01-01"
   },
   {
     "sellerProductId": 16336665347,
@@ -37,12 +37,12 @@
     "channel": "로켓그로스+판매자배송",
     "salePrice": 21990,
     "marketplaceStock": 0,
-    "rocketGrowthStock": 54,
+    "rocketGrowthStock": 53,
     "sales30d": 114,
-    "stockQuantity": 54,
-    "prevStock": 62,
-    "estimatedSold": 8,
-    "date": "2026-12-31"
+    "stockQuantity": 53,
+    "prevStock": 54,
+    "estimatedSold": 1,
+    "date": "2027-01-01"
   },
   {
     "sellerProductId": 16336665347,
@@ -53,10 +53,10 @@
     "salePrice": 14500,
     "marketplaceStock": 0,
     "rocketGrowthStock": 162,
-    "sales30d": 30,
+    "sales30d": 28,
     "stockQuantity": 162,
-    "prevStock": 163,
-    "estimatedSold": 1,
-    "date": "2026-12-31"
+    "prevStock": 162,
+    "estimatedSold": 0,
+    "date": "2027-01-01"
   }
 ]
